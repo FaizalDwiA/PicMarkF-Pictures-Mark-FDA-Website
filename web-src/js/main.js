@@ -200,12 +200,16 @@ function setupEventListeners() {
   });
   
   // Update Teks Realtime & Slider
+  const debouncedPreviewUpdate = debounce(() => {
+    renderLayersList();
+    triggerLivePreviewUpdate();
+  }, 50);
+
   dom.textContentInput.addEventListener('input', (e) => {
     const wm = getActiveWatermark();
     if (wm) {
       wm.text = e.target.value;
-      renderLayersList();
-      triggerLivePreviewUpdate();
+      debouncedPreviewUpdate();
     }
   });
   
@@ -485,17 +489,64 @@ function handleUploaderFiles(fileList) {
         // Buat HTMLImageElement secara asinkron untuk mengetahui resolusi aslinya
         const imgObj = new Image();
         imgObj.onload = function() {
-          const imageObj = {
-            id: Date.now() + '-' + Math.random().toString(36).substr(2, 9),
-            file: file,
-            name: file.name,
-            originalUrl: originalUrl,
-            resultUrl: null, // Diisi saat render selesai
-            width: imgObj.naturalWidth || imgObj.width,
-            height: imgObj.naturalHeight || imgObj.height,
-            imgObj: imgObj
-          };
-          resolve(imageObj);
+          const imgW = imgObj.naturalWidth || imgObj.width;
+          const imgH = imgObj.naturalHeight || imgObj.height;
+          
+          // Batasi resolusi maksimal untuk pratinjau yang sangat responsif (anti-lemot)
+          const MAX_PREVIEW_DIM = 1280;
+          
+          if (imgW > MAX_PREVIEW_DIM || imgH > MAX_PREVIEW_DIM) {
+            let previewW = imgW;
+            let previewH = imgH;
+            
+            if (imgW > imgH) {
+              previewH = Math.round((imgH * MAX_PREVIEW_DIM) / imgW);
+              previewW = MAX_PREVIEW_DIM;
+            } else {
+              previewW = Math.round((imgW * MAX_PREVIEW_DIM) / imgH);
+              previewH = MAX_PREVIEW_DIM;
+            }
+            
+            // Render versi resolusi rendah di canvas offscreen untuk pratinjau
+            const previewCanvas = document.createElement('canvas');
+            previewCanvas.width = previewW;
+            previewCanvas.height = previewH;
+            const pCtx = previewCanvas.getContext('2d');
+            pCtx.drawImage(imgObj, 0, 0, previewW, previewH);
+            
+            const previewImgObj = new Image();
+            previewImgObj.onload = function() {
+              const imageObj = {
+                id: Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+                file: file,
+                name: file.name,
+                originalUrl: originalUrl,
+                resultUrl: null, // Diisi saat ekspor HD dilakukan
+                previewResultUrl: null,
+                width: imgW,
+                height: imgH,
+                imgObj: imgObj, // Objek gambar asli (HD)
+                previewImgObj: previewImgObj // Objek gambar pratinjau (LD)
+              };
+              resolve(imageObj);
+            };
+            previewImgObj.src = previewCanvas.toDataURL('image/jpeg', 0.85);
+          } else {
+            // Gambar sudah kecil, gunakan imgObj yang sama untuk pratinjau
+            const imageObj = {
+              id: Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+              file: file,
+              name: file.name,
+              originalUrl: originalUrl,
+              resultUrl: null,
+              previewResultUrl: null,
+              width: imgW,
+              height: imgH,
+              imgObj: imgObj,
+              previewImgObj: imgObj
+            };
+            resolve(imageObj);
+          }
         };
         imgObj.src = originalUrl;
       };
@@ -725,39 +776,57 @@ function switchZoomMode(mode) {
   }
 }
 
+// Helper Debounce Function
+function debounce(func, delay) {
+  let timeoutId;
+  return function(...args) {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => {
+      func.apply(this, args);
+    }, delay);
+  };
+}
+
 // 6. DETIK RENDERING PIPELINE & DEBOUNCE
-let renderRequestPending = false;
+let isRenderingPreview = false;
+let needsReRender = false;
 
 function triggerLivePreviewUpdate() {
   if (STATE.images.length === 0 || STATE.activeImageIndex === -1) return;
   
-  // Gunakan requestAnimationFrame agar UI tidak tersendat (jeda render dinamis)
-  if (renderRequestPending) return;
-  renderRequestPending = true;
+  if (isRenderingPreview) {
+    needsReRender = true;
+    return;
+  }
   
-  requestAnimationFrame(() => {
-    executeRender();
-    renderRequestPending = false;
-  });
+  isRenderingPreview = true;
+  needsReRender = false;
+  
+  executeRender()
+    .finally(() => {
+      isRenderingPreview = false;
+      if (needsReRender) {
+        triggerLivePreviewUpdate();
+      }
+    });
 }
 
 function executeRender() {
   const activeImg = STATE.images[STATE.activeImageIndex];
-  if (!activeImg) return;
+  if (!activeImg) return Promise.resolve();
   
-  dom.previewImage.style.filter = 'brightness(0.65)'; // Efek transisi pemrosesan singkat
+  // Gunakan gambar pratinjau resolusi rendah agar render sangat cepat
+  const baseImgForPreview = activeImg.previewImgObj || activeImg.imgObj;
   
-  // Gambar watermark resolusi penuh asli secara asinkron (Menggunakan all watermarks layers list!)
-  renderWatermark(activeImg.imgObj, STATE.watermarks, STATE.exportFormat, STATE.exportQuality)
+  return renderWatermark(baseImgForPreview, STATE.watermarks, STATE.exportFormat, STATE.exportQuality)
     .then(dataURL => {
-      // Masukkan hasil render ke state index aktif
-      activeImg.resultUrl = dataURL;
+      activeImg.previewResultUrl = dataURL;
       
       // Update element pratinjau yang sedang aktif
       dom.previewImage.src = dataURL;
-      dom.previewImage.style.filter = 'none'; // batalkan filter redup
+      dom.previewImage.style.filter = 'none';
       
-      // Tampilkan resolusi aslinya
+      // Tampilkan resolusi asli
       dom.resolutionBadge.textContent = `${activeImg.width} x ${activeImg.height} px`;
     })
     .catch(err => {
@@ -769,27 +838,38 @@ function executeRender() {
 // 7. FUNGSI EXPORT & UNDUH (INDIVIDU & ZIP MASSAL)
 function downloadCurrentImage() {
   const activeImg = STATE.images[STATE.activeImageIndex];
-  if (!activeImg || !activeImg.resultUrl) {
-    alert('Unggah gambar atau tunggu hingga pratinjau selesai dirender terlebih dahulu!');
+  if (!activeImg) {
+    alert('Silakan unggah gambar terlebih dahulu!');
     return;
   }
   
-  showLoading('Mempersiapkan unduhan gambar Anda...');
+  showLoading('Mempersiapkan unduhan gambar Anda dalam resolusi penuh...');
   
   // Tentukan ekstensi file
   const ext = STATE.exportFormat;
   const originalBaseName = activeImg.name.substring(0, activeImg.name.lastIndexOf('.')) || activeImg.name;
   const outputFileName = `${originalBaseName}_watermarked.${ext}`;
   
-  // Buat tautan jangkar virtual untuk mengunduh instan
-  const downloadLink = document.createElement('a');
-  downloadLink.href = activeImg.resultUrl;
-  downloadLink.download = outputFileName;
-  document.body.appendChild(downloadLink);
-  downloadLink.click();
-  document.body.removeChild(downloadLink);
-  
-  hideLoading();
+  // Lakukan render resolusi asli secara asinkron sebelum diunduh
+  renderWatermark(activeImg.imgObj, STATE.watermarks, STATE.exportFormat, STATE.exportQuality)
+    .then(dataURL => {
+      activeImg.resultUrl = dataURL;
+      
+      // Buat tautan jangkar virtual untuk mengunduh instan
+      const downloadLink = document.createElement('a');
+      downloadLink.href = dataURL;
+      downloadLink.download = outputFileName;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+      
+      hideLoading();
+    })
+    .catch(err => {
+      console.error('Pengunduhan gambar gagal:', err);
+      alert('Terjadi kesalahan saat merender gambar resolusi penuh.');
+      hideLoading();
+    });
 }
 
 function downloadAllAsZIP() {
