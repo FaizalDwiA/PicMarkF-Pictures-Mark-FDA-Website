@@ -320,15 +320,8 @@ function setupEventListeners() {
     btn.addEventListener('click', () => {
       const wm = getActiveWatermark();
       if (wm) {
-        // Hilangkan status aktif pada button lain
-        dom.gridButtons.forEach(b => b.classList.remove('bg-blue-600', 'border-blue-500'));
-        dom.gridButtons.forEach(b => b.classList.add('bg-slate-900/60'));
-        
-        // Berikan status aktif
-        btn.classList.remove('bg-slate-900/60');
-        btn.classList.add('bg-blue-600', 'border-blue-500');
-        
         wm.alignment = btn.dataset.align;
+        updateGridButtonsUI(wm.alignment);
         triggerLivePreviewUpdate();
       }
     });
@@ -751,6 +744,28 @@ function setRotationValue(deg) {
   }
 }
 
+// Utilitas Helper: Sinkronisasi Tampilan Tombol Alignment Grid 3x3
+function updateGridButtonsUI(activeAlignment) {
+  dom.gridButtons.forEach(btn => {
+    const dot = btn.querySelector('div');
+    if (btn.dataset.align === activeAlignment) {
+      btn.classList.remove('bg-slate-900/60', 'border-transparent');
+      btn.classList.add('bg-blue-600', 'border-blue-500');
+      if (dot) {
+        dot.classList.remove('bg-slate-500');
+        dot.classList.add('bg-white');
+      }
+    } else {
+      btn.classList.remove('bg-blue-600', 'border-blue-500');
+      btn.classList.add('bg-slate-900/60', 'border-transparent');
+      if (dot) {
+        dot.classList.remove('bg-white');
+        dot.classList.add('bg-slate-500');
+      }
+    }
+  });
+}
+
 // Penanganan Zoom Pane Pratinjau
 function switchZoomMode(mode) {
   STATE.previewZoomMode = mode;
@@ -1059,15 +1074,7 @@ function syncActiveWatermarkToUI() {
   }
   
   // Sinkronkan Sudut Alignment Grid 3x3
-  dom.gridButtons.forEach(btn => {
-    if (btn.dataset.align === wm.alignment) {
-      btn.classList.add('bg-blue-600', 'border-blue-500');
-      btn.classList.remove('bg-slate-900/60');
-    } else {
-      btn.classList.remove('bg-blue-600', 'border-blue-500');
-      btn.classList.add('bg-slate-900/60');
-    }
-  });
+  updateGridButtonsUI(wm.alignment);
   
   // Tiled options
   dom.tileEnable.checked = wm.tiled || false;
