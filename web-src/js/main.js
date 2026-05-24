@@ -2,7 +2,7 @@
  * PicMarkF - Core State & UI Logic with Multi-Layer Support
  */
 
-import { renderWatermark, dataURLtoBlob } from './watermarkEngine.js';
+import { renderWatermark, dataURLtoBlob, drawWatermarksOnCanvas } from './watermarkEngine.js';
 import JSZip from 'jszip';
 
 // 1. STATE GLOBAL APLIKASI
@@ -788,51 +788,32 @@ function debounce(func, delay) {
 }
 
 // 6. DETIK RENDERING PIPELINE & DEBOUNCE
-let isRenderingPreview = false;
-let needsReRender = false;
+let renderRequestPending = false;
 
 function triggerLivePreviewUpdate() {
   if (STATE.images.length === 0 || STATE.activeImageIndex === -1) return;
   
-  if (isRenderingPreview) {
-    needsReRender = true;
-    return;
-  }
+  if (renderRequestPending) return;
+  renderRequestPending = true;
   
-  isRenderingPreview = true;
-  needsReRender = false;
-  
-  executeRender()
-    .finally(() => {
-      isRenderingPreview = false;
-      if (needsReRender) {
-        triggerLivePreviewUpdate();
-      }
-    });
+  requestAnimationFrame(() => {
+    executeRender();
+    renderRequestPending = false;
+  });
 }
 
 function executeRender() {
   const activeImg = STATE.images[STATE.activeImageIndex];
-  if (!activeImg) return Promise.resolve();
+  if (!activeImg) return;
   
   // Gunakan gambar pratinjau resolusi rendah agar render sangat cepat
   const baseImgForPreview = activeImg.previewImgObj || activeImg.imgObj;
   
-  return renderWatermark(baseImgForPreview, STATE.watermarks, STATE.exportFormat, STATE.exportQuality)
-    .then(dataURL => {
-      activeImg.previewResultUrl = dataURL;
-      
-      // Update element pratinjau yang sedang aktif
-      dom.previewImage.src = dataURL;
-      dom.previewImage.style.filter = 'none';
-      
-      // Tampilkan resolusi asli
-      dom.resolutionBadge.textContent = `${activeImg.width} x ${activeImg.height} px`;
-    })
-    .catch(err => {
-      console.error('Error render pratinjau watermark:', err);
-      dom.previewImage.style.filter = 'none';
-    });
+  // Gambar langsung pada kanvas DOM secara instan!
+  drawWatermarksOnCanvas(dom.previewImage, baseImgForPreview, STATE.watermarks);
+  
+  // Tampilkan resolusi asli
+  dom.resolutionBadge.textContent = `${activeImg.width} x ${activeImg.height} px`;
 }
 
 // 7. FUNGSI EXPORT & UNDUH (INDIVIDU & ZIP MASSAL)

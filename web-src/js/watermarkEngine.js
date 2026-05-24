@@ -14,130 +14,133 @@
  * @param {HTMLImageElement|null} watermarkImg - Objek logo kustom yang akan ditumpangkan (untuk tipe 'image')
  * @returns {Promise<string>} Data URL dalam format yang ditentukan (JPEG/PNG/WebP)
  */
-export function renderWatermark(baseImg, watermarksList, exportFormat = 'webp', exportQuality = 90) {
-  return new Promise((resolve, reject) => {
-    try {
-      // 1. Buat offscreen canvas dengan dimensi gambar asli untuk menjaga kualitas (High-Fidelity)
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
+export function drawWatermarksOnCanvas(canvas, baseImg, watermarksList) {
+  const ctx = canvas.getContext('2d');
+  
+  const imgW = baseImg.naturalWidth || baseImg.width;
+  const imgH = baseImg.naturalHeight || baseImg.height;
+  
+  canvas.width = imgW;
+  canvas.height = imgH;
+  
+  // 2. Gambar foto utama asli sebagai latar belakang
+  ctx.drawImage(baseImg, 0, 0, imgW, imgH);
+  
+  // 3. Render setiap layer watermark secara berurutan dari daftar
+  watermarksList.forEach(config => {
+    // Simpan konteks awal sebelum menerapkan setting watermark ini
+    ctx.save();
+    
+    // Terapkan opacity secara khusus untuk layer watermark ini
+    const opacityFactor = parseFloat(config.opacity) / 100;
+    ctx.globalAlpha = opacityFactor;
+    
+    const rotationRad = (parseFloat(config.rotation) * Math.PI) / 180;
+    const watermarkImg = config.logoImg || null;
+    
+    // Logika Tiled / Grid Repeat (Tanda air berulang di seluruh layar)
+    if (config.tiled) {
+      // Tentukan baris & kolom berdasarkan ukuran gambar utama
+      const columns = parseInt(config.tileDensity) || 4;
+      const rows = parseInt(config.tileDensity) || 4;
+      const stepX = imgW / columns;
+      const stepY = imgH / rows;
       
-      const imgW = baseImg.naturalWidth || baseImg.width;
-      const imgH = baseImg.naturalHeight || baseImg.height;
-      
-      canvas.width = imgW;
-      canvas.height = imgH;
-      
-      // 2. Gambar foto utama asli sebagai latar belakang
-      ctx.drawImage(baseImg, 0, 0, imgW, imgH);
-      
-      // 3. Render setiap layer watermark secara berurutan dari daftar
-      watermarksList.forEach(config => {
-        // Simpan konteks awal sebelum menerapkan setting watermark ini
-        ctx.save();
-        
-        // Terapkan opacity secara khusus untuk layer watermark ini
-        const opacityFactor = parseFloat(config.opacity) / 100;
-        ctx.globalAlpha = opacityFactor;
-        
-        const rotationRad = (parseFloat(config.rotation) * Math.PI) / 180;
-        const watermarkImg = config.logoImg || null;
-        
-        // Logika Tiled / Grid Repeat (Tanda air berulang di seluruh layar)
-        if (config.tiled) {
-          // Tentukan baris & kolom berdasarkan ukuran gambar utama
-          const columns = parseInt(config.tileDensity) || 4;
-          const rows = parseInt(config.tileDensity) || 4;
-          const stepX = imgW / columns;
-          const stepY = imgH / rows;
+      // Loop render secara grid berulang
+      for (let col = 0; col < columns; col++) {
+        for (let row = 0; row < rows; row++) {
+          // Posisi pusat masing-masing ubin grid
+          const cx = stepX * col + stepX / 2;
+          const cy = stepY * row + stepY / 2;
           
-          // Loop render secara grid berulang
-          for (let col = 0; col < columns; col++) {
-            for (let row = 0; row < rows; row++) {
-              // Posisi pusat masing-masing ubin grid
-              const cx = stepX * col + stepX / 2;
-              const cy = stepY * row + stepY / 2;
-              
-              ctx.save();
-              ctx.translate(cx, cy);
-              ctx.rotate(rotationRad);
-              
-              if (config.type === 'text') {
-                drawTextWatermark(ctx, 0, 0, config, imgW, imgH, true);
-              } else if (config.type === 'image' && watermarkImg) {
-                drawImageWatermark(ctx, 0, 0, config, watermarkImg, imgW, imgH, true);
-              }
-              
-              ctx.restore();
-            }
-          }
-        } else {
-          // Logika Penempatan Baris Grid Tunggal (Alignment Grid 3x3)
-          // Hitung batas posisi aman (Safe Zone padding sebesar 5% dari ukuran gambar)
-          const padX = imgW * 0.05;
-          const padY = imgH * 0.05;
-          
-          // Offset tambahan dari input manual slider
-          const manualOffsetX = (parseFloat(config.offsetX) / 100) * imgW;
-          const manualOffsetY = (parseFloat(config.offsetY) / 100) * imgH;
-          
-          let targetX = imgW / 2;
-          let targetY = imgH / 2;
-          
-          switch (config.alignment) {
-            case 'top-left':
-              targetX = padX + manualOffsetX;
-              targetY = padY + manualOffsetY;
-              break;
-            case 'top-center':
-              targetX = imgW / 2 + manualOffsetX;
-              targetY = padY + manualOffsetY;
-              break;
-            case 'top-right':
-              targetX = imgW - padX + manualOffsetX;
-              targetY = padY + manualOffsetY;
-              break;
-            case 'middle-left':
-              targetX = padX + manualOffsetX;
-              targetY = imgH / 2 + manualOffsetY;
-              break;
-            case 'center':
-              targetX = imgW / 2 + manualOffsetX;
-              targetY = imgH / 2 + manualOffsetY;
-              break;
-            case 'middle-right':
-              targetX = imgW - padX + manualOffsetX;
-              targetY = imgH / 2 + manualOffsetY;
-              break;
-            case 'bottom-left':
-              targetX = padX + manualOffsetX;
-              targetY = imgH - padY + manualOffsetY;
-              break;
-            case 'bottom-center':
-              targetX = imgW / 2 + manualOffsetX;
-              targetY = imgH - padY + manualOffsetY;
-              break;
-            case 'bottom-right':
-              targetX = imgW - padX + manualOffsetX;
-              targetY = imgH - padY + manualOffsetY;
-              break;
-          }
-          
-          // Gambar watermark tunggal
           ctx.save();
-          ctx.translate(targetX, targetY);
+          ctx.translate(cx, cy);
           ctx.rotate(rotationRad);
           
           if (config.type === 'text') {
-            drawTextWatermark(ctx, 0, 0, config, imgW, imgH, false);
+            drawTextWatermark(ctx, 0, 0, config, imgW, imgH, true);
           } else if (config.type === 'image' && watermarkImg) {
-            drawImageWatermark(ctx, 0, 0, config, watermarkImg, imgW, imgH, false);
+            drawImageWatermark(ctx, 0, 0, config, watermarkImg, imgW, imgH, true);
           }
           
           ctx.restore();
         }
-        
-        ctx.restore(); // Kembalikan context layer ini
-      });
+      }
+    } else {
+      // Logika Penempatan Baris Grid Tunggal (Alignment Grid 3x3)
+      // Hitung batas posisi aman (Safe Zone padding sebesar 5% dari ukuran gambar)
+      const padX = imgW * 0.05;
+      const padY = imgH * 0.05;
+      
+      // Offset tambahan dari input manual slider
+      const manualOffsetX = (parseFloat(config.offsetX) / 100) * imgW;
+      const manualOffsetY = (parseFloat(config.offsetY) / 100) * imgH;
+      
+      let targetX = imgW / 2;
+      let targetY = imgH / 2;
+      
+      switch (config.alignment) {
+        case 'top-left':
+          targetX = padX + manualOffsetX;
+          targetY = padY + manualOffsetY;
+          break;
+        case 'top-center':
+          targetX = imgW / 2 + manualOffsetX;
+          targetY = padY + manualOffsetY;
+          break;
+        case 'top-right':
+          targetX = imgW - padX + manualOffsetX;
+          targetY = padY + manualOffsetY;
+          break;
+        case 'middle-left':
+          targetX = padX + manualOffsetX;
+          targetY = imgH / 2 + manualOffsetY;
+          break;
+        case 'center':
+          targetX = imgW / 2 + manualOffsetX;
+          targetY = imgH / 2 + manualOffsetY;
+          break;
+        case 'middle-right':
+          targetX = imgW - padX + manualOffsetX;
+          targetY = imgH / 2 + manualOffsetY;
+          break;
+        case 'bottom-left':
+          targetX = padX + manualOffsetX;
+          targetY = imgH - padY + manualOffsetY;
+          break;
+        case 'bottom-center':
+          targetX = imgW / 2 + manualOffsetX;
+          targetY = imgH - padY + manualOffsetY;
+          break;
+        case 'bottom-right':
+          targetX = imgW - padX + manualOffsetX;
+          targetY = imgH - padY + manualOffsetY;
+          break;
+      }
+      
+      // Gambar watermark tunggal
+      ctx.save();
+      ctx.translate(targetX, targetY);
+      ctx.rotate(rotationRad);
+      
+      if (config.type === 'text') {
+        drawTextWatermark(ctx, 0, 0, config, imgW, imgH, false);
+      } else if (config.type === 'image' && watermarkImg) {
+        drawImageWatermark(ctx, 0, 0, config, watermarkImg, imgW, imgH, false);
+      }
+      
+      ctx.restore();
+    }
+    
+    ctx.restore(); // Kembalikan context layer ini
+  });
+}
+
+export function renderWatermark(baseImg, watermarksList, exportFormat = 'webp', exportQuality = 90) {
+  return new Promise((resolve, reject) => {
+    try {
+      const canvas = document.createElement('canvas');
+      drawWatermarksOnCanvas(canvas, baseImg, watermarksList);
       
       // Ambil format kualitas / tipe ekspor yang dipilih pengguna secara global
       let mimeType = 'image/jpeg';
