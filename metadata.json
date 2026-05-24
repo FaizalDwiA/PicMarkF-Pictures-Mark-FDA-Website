@@ -1,0 +1,6 @@
+{
+  "name": "PicMarkF",
+  "description": "Alat pembubuh tanda air gambar cepat, bertenaga, dan aman 100% dari sisi klien (Browser Only). Mendukung overlay teks tingkat lanjut, logo eksternal, rotasi, penempatan grid, margin, pola ubin (tiled), dan ekspor batch ke ZIP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

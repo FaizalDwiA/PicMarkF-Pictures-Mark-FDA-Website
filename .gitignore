@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+.vite/
+*.log
+.env
+.env.local
+.env.*.local
+
+# Jangan abaikan hasil build (compiled artifacts) di root folder agar GitHub Pages dapat bekerja
+!/index.html
+!/assets/

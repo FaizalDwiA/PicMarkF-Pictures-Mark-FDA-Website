@@ -1,0 +1,2 @@
+Tempatkan file logo Anda di sini dengan nama "logo.webp".
+Logo ini akan dimuat otomatis di website PicMarkF dan disalin secara otomatis ketika proses build dijalankan.

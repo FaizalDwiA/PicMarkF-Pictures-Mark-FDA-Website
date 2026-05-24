@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- SEO & Metadata Dasar -->
+    <title>PicMarkF - Pictures Mark FDA</title>
+    <meta name="description" content="PicMarkF (Pictures Mark FDA) - Aplikasi web modern, cepat, dan aman 100% client-side untuk membubuhkan watermark teks atau logo kustom secara instan langsung di peramban Anda. Gambar Anda aman tanpa dikirim ke server." />
+    <meta name="keywords" content="watermark, watermark online, watermark gratis, lindungi foto, client-side watermarker, bulk watermark, watermark massal, watermark cepat, secure watermark, PicMarkF, Pictures Mark FDA" />
+    <meta name="author" content="PicMarkF" />
+
+    <!-- Open Graph / Facebook Metadata (Untuk link sharing WA, FB, Telegram, dll) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="PicMarkF - Pictures Mark FDA" />
+    <meta property="og:description" content="Bubuhi tanda air gambar secara instan dalam kualitas HD, 100% aman langsung di browser Anda secara offline/client-side." />
+    <meta property="og:image" content="img/logo.webp" />
+    <meta property="og:image:alt" content="PicMarkF Logo" />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="1200" />
+    <meta property="og:url" content="https://USERNAME.github.io/picmarkf/" /> 
+
+    <!-- Twitter Card Metadata -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PicMarkF - Pictures Mark FDA" />
+    <meta name="twitter:description" content="Bubuhi tanda air gambar secara instan dalam kualitas HD, 100% aman langsung di browser Anda secara offline/client-side." />
+    <meta name="twitter:image" content="img/logo.webp" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/webp" href="img/logo.webp" />
+
+    <!-- Web App PWA & Mobile Optimization (Installable in Chrome Mobile/iOS Safari) -->
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#020617" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="PicMarkF" />
+    <link rel="apple-touch-icon" href="img/logo.webp" />
+
+    <!-- Google Fonts untuk Tipografi yang Elegan -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Link index.css yang mengimpor Tailwind v4 -->
+    <link rel="stylesheet" href="/index.css">
+  </head>
+  <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
+
+    <!-- HEADER UTAMA -->
+    <header class="border-b border-slate-800 bg-[#0F172A]/90 backdrop-blur-md px-6 py-4 flex items-center justify-between sticky top-0 z-40 shadow-sm">
+      <div class="flex items-center gap-3.5">
+        <div class="flex items-center justify-center w-9 h-9 overflow-hidden rounded-lg bg-blue-600 shadow-lg shadow-blue-500/20">
+          <img src="img/logo.webp" alt="PicMarkF Logo" class="w-full h-full object-contain rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="w-full h-full flex items-center justify-center font-bold text-white text-sm" style="display: none;">P</div>
+        </div>
+        <div>
+          <h1 class="font-serif italic text-xl lg:text-2xl text-slate-100 tracking-wide flex items-center gap-2">
+            PicMark <span class="text-blue-500 font-sans not-italic font-bold text-[9px] uppercase tracking-widest bg-blue-500/15 px-1.5 py-0.5 rounded border border-blue-500/25">FDA</span>
+          </h1>
+          <p class="text-[10px] text-slate-500 tracking-tight font-medium font-sans">Bubuhi tanda air gambar secara instan dalam kualitas HD, 100% aman langsung di browser.</p>
+        </div>
+      </div>
+      
+      <!-- Tombol Tambah Lebih Banyak Gambar (Aksi Header Cepat) -->
+      <div id="sidebar-upload-header" class="hidden items-center gap-3">
+        <label for="add-more-input" class="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold bg-[#020617] hover:bg-slate-900 active:scale-95 text-slate-200 rounded-lg cursor-pointer transition-all border border-slate-800/80">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Unggah File Baru
+        </label>
+        <input type="file" id="add-more-input" class="hidden" accept="image/*" multiple />
+      </div>
+    </header>
+
+    <!-- CORE WORKSPACE CONTAINER -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden relative" id="app-workspace">
+      
+      <!-- 1. EMPTY STATE / INITIAL DROP ZONE -->
+      <div id="empty-state-container" class="absolute inset-0 z-35 flex flex-col items-center justify-center p-6 bg-[#020617]">
+        <div id="drop-zone" class="max-w-xl w-full border-2 border-dashed border-slate-850 bg-[#0F172A]/40 rounded-3xl p-10 md:p-14 text-center cursor-pointer hover:border-blue-500 hover:bg-[#0F172A]/70 transition-all-300 shadow-2xl flex flex-col items-center justify-center group">
+          <div class="bg-slate-900/50 p-5 rounded-2xl border border-slate-800/80 group-hover:bg-blue-600/15 group-hover:border-blue-500/30 transition-all shadow-md mb-6 animate-pulse">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-slate-400 group-hover:text-blue-400 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+          </div>
+          <h2 class="font-sans font-bold text-2xl text-slate-100 tracking-tight mb-2">Unggah Foto Utama Anda</h2>
+          <p class="text-xs text-slate-400 max-w-sm mx-auto mb-6">Seret dan letakkan foto di sini atau klik untuk memilih file dari komputer Anda (JPEG, PNG, WebP).</p>
+          
+          <label class="px-6 py-3 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-lg shadow-blue-500/10 cursor-pointer transition-all inline-flex items-center gap-2">
+            Pilih File Gambar
+            <input type="file" id="file-input" class="hidden" accept="image/*" multiple />
+          </label>
+          
+          <div class="mt-8 flex items-center justify-center gap-6 text-[11px] text-slate-500 font-mono">
+            <span class="flex items-center gap-1.5">🛡️ 100% Client-Side</span>
+            <span>•</span>
+            <span class="flex items-center gap-1.5">⚡ Bulk Upload</span>
+            <span>•</span>
+            <span class="flex items-center gap-1.5">⭐ Kualitas HD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. ACTIVE EDITOR WORKSPACE LAYOUT -->
+      <div id="editor-workspace-container" class="hidden flex-1 flex flex-col lg:flex-row h-full overflow-hidden w-full">
+        
+        <!-- SIDEBAR KONTROL DI KIRI (DETAILED CONTROLS PANEL) -->
+        <aside class="w-full lg:w-[420px] bg-[#0F172A] border-b lg:border-b-0 lg:border-r border-slate-800/80 flex flex-col h-[55vh] lg:h-full overflow-y-auto pb-4">
+          
+          <!-- TAB PILIHAN TIPE WATERMARK -->
+          <div class="flex border-b border-slate-800/80 sticky top-0 bg-[#0F172A] z-10 shadow-sm">
+            <button id="tab-type-text" class="flex-1 py-4 text-center text-xs font-bold tracking-widest uppercase border-b-2 border-blue-500 text-blue-400 transition-all duration-300 hover:bg-slate-800/30">
+              🔤 Teks Watermark
+            </button>
+            <button id="tab-type-image" class="flex-1 py-4 text-center text-xs font-bold tracking-widest uppercase border-b-2 border-transparent text-slate-400 transition-all duration-300 hover:bg-slate-800/30 hover:text-slate-200">
+              🖼️ Logo/Gambar
+            </button>
+          </div>
+
+          <!-- CONTAINER SETTING PANEL -->
+          <div class="p-5 flex-1 space-y-6">
+            
+            <!-- LAYER / MULTIPLE WATERMARKS MANAGER -->
+            <div class="bg-[#020617]/50 rounded-2xl border border-slate-800/60 p-4 space-y-3 shadow-md">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Daftar Watermark (Layer)</span>
+                <span id="layer-count-badge" class="text-[9px] font-mono font-bold text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded">1 Layer</span>
+              </div>
+              
+              <!-- Container list of layers -->
+              <div id="layers-list-container" class="space-y-1.5 max-h-[160px] overflow-y-auto pr-1">
+                <!-- Dynamically populated layer rows go here -->
+              </div>
+              
+              <button id="btn-add-watermark" class="w-full h-8.5 rounded-lg border border-dashed border-slate-700/80 hover:border-blue-500 bg-[#0F172A] hover:bg-slate-900 duration-150 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-300 hover:text-white cursor-pointer transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                Tambah Watermark
+              </button>
+            </div>
+            
+            <!-- A. SECTION: TEXT WATERMARK SETTINGS -->
+            <div id="text-settings-section" class="space-y-5">
+              <h3 class="text-[10px] uppercase font-bold text-slate-500 tracking-wider border-b border-slate-800 pb-2">Pengaturan Teks</h3>
+              
+              <!-- Input Konten Teks -->
+              <div>
+                <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-2">Konten Tulisan</label>
+                <input type="text" id="text-content" value="HAK CIPTA TERLINDUNGI" class="w-full bg-[#020617] border border-slate-800/80 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 font-medium transition" placeholder="Masukkan watermark..." />
+              </div>
+              
+              <!-- Grid Tipografi -->
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-2">Jenis Huruf (Font)</label>
+                  <select id="font-family" class="w-full bg-[#020617] border border-slate-800/80 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-blue-500 cursor-pointer transition">
+                    <option value="Arial">Arial</option>
+                    <option value="Montserrat" selected>Montserrat</option>
+                    <option value="Georgia">Georgia (Serif)</option>
+                    <option value="Space Grotesk">Space Grotesk</option>
+                    <option value="JetBrains Mono">JetBrains Mono</option>
+                    <option value="Impact">Impact (Bold Bold)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-2">Ketebalan</label>
+                  <select id="font-weight" class="w-full bg-[#020617] border border-slate-800/80 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-blue-500 cursor-pointer transition">
+                    <option value="300">Light</option>
+                    <option value="normal">Reguler</option>
+                    <option value="bold" selected>Tebal (Bold)</option>
+                    <option value="900">Black</option>
+                  </select>
+                </div>
+              </div>
+              
+              <!-- Slider Ukuran Font (Relative Size) -->
+              <div>
+                <div class="flex justify-between items-center mb-2">
+                  <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Ukuran Teks (% Lebar)</label>
+                  <span id="font-size-val" class="text-xs font-mono font-bold text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded">6%</span>
+                </div>
+                <input type="range" id="font-size" min="1" max="25" value="6" class="w-full accent-blue-500 cursor-pointer" />
+              </div>
+
+              <!-- Pilihan Warna & Bayangan -->
+              <div class="grid grid-cols-2 gap-4 border-t border-slate-800/80 pt-4">
+                <div>
+                  <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-2">Warna Teks</label>
+                  <div class="flex items-center gap-2 bg-[#020617] border border-slate-800/80 rounded-lg p-1">
+                    <input type="color" id="text-color" value="#ffffff" class="w-8 h-8 rounded border-0 bg-transparent cursor-pointer" />
+                    <span id="text-color-text" class="text-xs font-mono text-slate-300">#FFFFFF</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-2">Efek Bayangan</label>
+                  <label class="flex items-center gap-2 bg-[#020617] border border-slate-800/80 rounded-lg p-2.5 cursor-pointer hover:border-slate-700 transition h-[38px]">
+                    <input type="checkbox" id="shadow-enable" checked class="rounded border-slate-800 text-blue-500 focus:ring-0 cursor-pointer" />
+                    <span class="text-xs text-slate-300 font-medium">Aktifkan</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Stroke / Outline Teks (Diperluas Keren) -->
+              <div class="border-t border-slate-800/80 pt-4">
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Garis Tepi (Outline/Stroke)</label>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="stroke-enable" class="sr-only peer" />
+                    <div class="w-9 h-5 bg-[#020617] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-500 after:border-slate-350 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 peer-checked:after:bg-white"></div>
+                  </label>
+                </div>
+                
+                <div id="stroke-options" class="hidden bg-[#020617] p-3 rounded-xl border border-slate-800/80 space-y-3 mt-3">
+                  <div class="flex items-center justify-between">
+                    <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Warna Stroke</label>
+                    <input type="color" id="stroke-color" value="#000000" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div>
+                    <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1">Ketebalan Stroke</label>
+                    <input type="range" id="stroke-width-range" min="10" max="100" value="50" class="w-full accent-blue-500 scale-90 cursor-pointer" />
+                  </div>
+                </div>
+              </div>            <!-- B. SECTION: IMAGE/LOGO WATERMARK SETTINGS -->
+            <div id="image-settings-section" class="hidden space-y-5">
+              <h3 class="text-[10px] uppercase font-bold text-slate-500 tracking-wider border-b border-slate-800 pb-2">Pengaturan Logo Gambar</h3>
+              
+              <!-- File Picker Logo PNG -->
+              <div>
+                <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-2">Pilih File Logo</label>
+                <label class="border border-dashed border-slate-800 bg-[#020617] hover:border-blue-500 hover:bg-[#020617]/80 duration-200 rounded-xl p-4 text-center cursor-pointer block group">
+                  <div class="flex flex-col items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-500 group-hover:text-blue-400 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span class="text-xs text-slate-300 font-semibold group-hover:text-slate-200">Klik untuk mencari berkas logo</span>
+                    <span class="text-[10px] text-slate-500 font-mono">PNG, SVG, JPG, WebP</span>
+                  </div>
+                  <input type="file" id="logo-file-picker" class="hidden" accept="image/*" />
+                </label>
+              </div>
+
+              <!-- Display Preview Logo Terunggah -->
+              <div id="logo-preview-container" class="hidden bg-[#020617] p-3 rounded-xl border border-slate-800/80 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded bg-slate-900 border border-slate-800/60 p-1 flex items-center justify-center">
+                    <img id="logo-preview-img" class="max-w-full max-h-full object-contain" src="" alt="Watermark logo preview" style="display: none;" />
+                    <span class="text-[10px] text-blue-500 uppercase font-bold">Logo</span>
+                  </div>
+                  <div class="max-w-[180px] overflow-hidden">
+                    <div id="logo-file-name" class="text-xs text-slate-200 font-semibold overflow-ellipsis truncate">logo_transparan.png</div>
+                    <div class="text-[10px] text-slate-500">Logo Aktif</div>
+                  </div>
+                </div>
+                <button id="remove-logo-btn" class="bg-red-500/10 hover:bg-red-500 hover:text-white text-red-400 rounded-lg p-1.5 transition cursor-pointer">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Slider Skala Logo -->
+              <div>
+                <div class="flex justify-between items-center mb-2">
+                  <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Skala Logo (% Lebar)</label>
+                  <span id="logo-scale-val" class="text-xs font-mono font-bold text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded">15%</span>
+                </div>
+                <input type="range" id="logo-scale-range" min="5" max="80" value="15" class="w-full accent-blue-500 cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- OPACITY UTAMA (BERLAKU KEDUA TIPE) -->
+            <div class="border-t border-slate-800/80 pt-4">
+              <div class="flex justify-between items-center mb-2">
+                <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Keburaman (Opacity)</label>
+                <span id="opacity-val" class="text-xs font-mono font-bold text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded">75%</span>
+              </div>
+              <input type="range" id="opacity-range" min="5" max="100" value="75" class="w-full accent-blue-500 cursor-pointer" />
+            </div>
+
+            <!-- C. SECTION: POSISI & SUDUT (ALIGNMENT & TRANSLATION) -->
+            <div class="border-t border-slate-800/80 pt-5 space-y-5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Posisi & Penempatan</h3>
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" id="tile-enable" class="rounded border-slate-800 text-blue-500 focus:ring-0 cursor-pointer scale-90" />
+                  <span class="text-[10px] font-semibold text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded uppercase tracking-wider">Tiled Pattern 🔁</span>
+                </label>
+              </div>
+
+              <!-- Slider Kepadatan Grid Tiled (Custom Jumlah Banyak/Sedikit) -->
+              <div id="tile-density-container" class="hidden bg-[#020617] p-3 rounded-xl border border-slate-800/80 space-y-2">
+                <div class="flex justify-between items-center">
+                  <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Grid Watermark (Baris x Kolom)</label>
+                  <span id="tile-density-val" class="text-xs font-mono font-bold text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded">4 x 4</span>
+                </div>
+                <input type="range" id="tile-density-range" min="2" max="12" value="4" class="w-full accent-blue-500 cursor-pointer" />
+              </div>
+
+              <!-- Alignment Container grid 3x3 -->
+              <div id="alignment-section" class="space-y-4 transition">
+                <div class="flex items-center justify-between">
+                  <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-2">Quick Grid Alignment 3x3</label>
+                  <span class="text-[9px] font-medium text-slate-400 bg-slate-800/60 px-1.5 py-0.5 rounded flex items-center gap-1">
+                    🖱️ Seret kursor aktif
+                  </span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 max-w-[150px] mx-auto bg-[#020617] p-2 rounded-xl border border-slate-800/80">
+                    <button class="grid-align-btn h-8 rounded bg-slate-900/60 hover:bg-slate-800/60 transition cursor-pointer" data-align="top-left" title="Atas Kiri">
+                      <div class="w-2 h-2 rounded bg-slate-500 mx-auto"></div>
+                    </button>
+                    <button class="grid-align-btn h-8 rounded bg-slate-900/60 hover:bg-slate-800/60 transition cursor-pointer" data-align="top-center" title="Atas Tengah">
+                      <div class="w-2 h-2 rounded bg-slate-500 mx-auto"></div>
+                    </button>
+                    <button class="grid-align-btn h-8 rounded bg-slate-900/60 hover:bg-slate-800/60 transition cursor-pointer" data-align="top-right" title="Atas Kanan">
+                      <div class="w-2 h-2 rounded bg-slate-500 mx-auto"></div>
+                    </button>
+                    <button class="grid-align-btn h-8 rounded bg-slate-900/60 hover:bg-slate-800/60 transition cursor-pointer" data-align="middle-left" title="Tengah Kiri">
+                      <div class="w-2 h-2 rounded bg-slate-500 mx-auto"></div>
+                    </button>
+                    <button class="grid-align-btn h-8 rounded bg-slate-900/60 hover:bg-slate-800/60 transition cursor-pointer" data-align="center" title="Tengah">
+                      <div class="w-2 h-2 rounded bg-slate-500 mx-auto"></div>
+                    </button>
+                    <button class="grid-align-btn h-8 rounded bg-slate-900/60 hover:bg-slate-800/60 transition cursor-pointer" data-align="middle-right" title="Tengah Kanan">
+                      <div class="w-2 h-2 rounded bg-slate-500 mx-auto"></div>
+                    </button>
+                    <button class="grid-align-btn h-8 rounded bg-slate-900/60 hover:bg-slate-800/60 transition cursor-pointer" data-align="bottom-left" title="Bawah Kiri">
+                      <div class="w-2 h-2 rounded bg-slate-500 mx-auto"></div>
+                    </button>
+                    <button class="grid-align-btn h-8 rounded bg-slate-900/60 hover:bg-slate-800/60 transition cursor-pointer" data-align="bottom-center" title="Bawah Tengah">
+                      <div class="w-2 h-2 rounded bg-slate-500 mx-auto"></div>
+                    </button>
+                    <button class="grid-align-btn h-8 rounded bg-blue-600 border border-blue-500 hover:bg-blue-500 transition cursor-pointer" data-align="bottom-right" title="Bawah Kanan">
+                      <div class="w-2 h-2 rounded bg-white mx-auto"></div>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Slider Manual Offsets (Margining) -->
+                <div class="grid grid-cols-2 gap-4 pt-2">
+                  <div>
+                    <div class="flex justify-between items-center mb-1">
+                      <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Margin X</label>
+                      <span id="offset-x-val" class="text-[10px] font-mono text-blue-400">0%</span>
+                    </div>
+                    <input type="range" id="offset-x-range" min="-100" max="100" value="0" class="w-full accent-blue-500 scale-90 cursor-pointer" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between items-center mb-1">
+                      <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Margin Y</label>
+                      <span id="offset-y-val" class="text-[10px] font-mono text-blue-400">0%</span>
+                    </div>
+                    <input type="range" id="offset-y-range" min="-100" max="100" value="0" class="w-full accent-blue-500 scale-90 cursor-pointer" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Slider Rotasi 360 Derajat -->
+              <div class="border-t border-slate-800/80 pt-4">
+                <div class="flex justify-between items-center mb-2">
+                  <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Rotasi (Angle 360°)</label>
+                  <span id="rotation-val" class="text-xs font-mono font-bold text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded">0°</span>
+                </div>
+                <input type="range" id="rotation-range" min="0" max="360" value="0" class="w-full accent-blue-500 cursor-pointer" />
+                
+                <!-- Pintasan Rotasi Angle Cepat -->
+                <div class="flex items-center gap-2 mt-2">
+                  <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Pintasan:</span>
+                  <button id="rot-0" class="text-[10px] bg-[#020617] text-slate-400 px-2 py-0.5 rounded hover:text-white border border-slate-800/85 hover:bg-slate-900 transition font-mono cursor-pointer">0°</button>
+                  <button id="rot-45" class="text-[10px] bg-[#020617] text-slate-400 px-2 py-0.5 rounded hover:text-white border border-slate-800/85 hover:bg-slate-900 transition font-mono cursor-pointer">45°</button>
+                  <button id="rot-90" class="text-[10px] bg-[#020617] text-slate-400 px-2 py-0.5 rounded hover:text-white border border-slate-800/85 hover:bg-slate-900 transition font-mono cursor-pointer">90°</button>
+                  <button id="rot-neg45" class="text-[10px] bg-[#020617] text-slate-400 px-2 py-0.5 rounded hover:text-white border border-slate-800/85 hover:bg-slate-900 transition font-mono cursor-pointer">-45°</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- D. SECTION: FORMAT EKSPOR & DOWNLOAD -->
+            <div class="border-t border-slate-800/80 pt-5 space-y-4 bg-[#020617]/50 -mx-5 px-5 py-4 rounded-b-xl">
+              <h3 class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Pengaturan Ekspor</h3>
+              
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-2">Format Gambar</label>
+                  <select id="export-format" class="w-full bg-[#020617] border border-slate-800/80 rounded-lg px-2.5 py-2 text-xs text-slate-100 cursor-pointer transition">
+                    <option value="webp" selected>WebP (Generasi Baru)</option>
+                    <option value="jpeg">JPEG</option>
+                    <option value="png">PNG (Transparansi)</option>
+                  </select>
+                </div>
+                
+                <div id="quality-control-group">
+                  <div class="flex justify-between items-center mb-1.5">
+                    <label class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Kualitas</label>
+                    <span id="export-quality-val" class="text-[10px] font-mono text-blue-400 font-bold">90%</span>
+                  </div>
+                  <input type="range" id="export-quality" min="10" max="100" value="90" class="w-full accent-blue-500 scale-90 cursor-pointer" />
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </aside>
+
+        <!-- PANEL PRATINJAU DI KANAN (LIVE PREVIEW PANEL & FILE QUEUE STRIP) -->
+        <section class="flex-1 flex flex-col bg-[#020617] overflow-hidden relative">
+          
+          <!-- BILAH MENU LAYOUT ATAS (FITTING, BREADCRUMB, RESOLUSI) -->
+          <div class="bg-[#0F172A] border-b border-slate-800 px-5 py-3 flex items-center justify-between z-15">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-sm shadow-blue-500/50 animate-pulse"></span>
+              <span class="text-xs text-slate-400 font-medium">Bermode WYSIWYG Pratinjau</span>
+              <span id="resolution-badge" class="ml-2 text-[10px] font-mono bg-[#020617] text-slate-400 px-2 py-0.5 rounded-full border border-slate-800">2000 x 2000 px</span>
+            </div>
+            
+            <!-- Mode Ukuran / Zoom Fit vs 100% -->
+            <div class="flex items-center gap-1.5 bg-[#020617] p-1 rounded-lg border border-slate-800/80">
+              <button id="zoom-fit" class="text-[10px] px-2.5 py-1 rounded bg-blue-600 font-semibold text-white cursor-pointer transition" title="Sesuaikan rasio layar">Fit</button>
+              <button id="zoom-original" class="text-[10px] px-2.5 py-1 rounded bg-[#0F172A] text-slate-400 font-semibold cursor-pointer transition hover:text-slate-200" title="Resolusi penuh asli">100% (Real)</button>
+            </div>
+          </div>
+
+          <!-- CANVAS LIVE IMAGE WORKSPACE MAP -->
+          <div id="preview-container" class="flex-1 bg-[linear-gradient(45deg,#0F172A_25%,transparent_25%),linear-gradient(-45deg,#0F172A_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#0F172A_75%),linear-gradient(-45deg,transparent_75%,#0F172A_75%)] bg-[size:24px_24px] bg-[position:0_0,0_12px,12px_-12px,-12px_0] bg-[#020617] p-6 flex items-center justify-center overflow-auto min-h-[35vh]">
+            <img id="preview-image" class="max-w-full max-h-[60vh] h-auto w-auto object-contain select-none transition-all-300 shadow-2xl rounded-md border border-slate-800/50" src="" alt="Pratinjau utama gambar bertanda air" referrerPolicy="no-referrer" />
+          </div>
+
+          <!-- BOTTOM QUEUE STRIP & ACTION FOOTER FOR BATCH PROCESSING -->
+          <footer class="border-t border-slate-800 bg-[#0F172A] p-4 flex flex-col sm:flex-row items-center gap-4 justify-between sticky bottom-0 z-10 shadow-2xl">
+            
+            <!-- Antrean Thumbnail Strip (Horizontal Scroll) -->
+            <div class="flex-1 w-full overflow-hidden flex flex-col gap-1.5 min-w-0">
+              <span id="images-count-text" class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">0 gambar diunggah</span>
+              <div id="thumbnail-queue" class="flex items-center gap-3 overflow-x-auto py-1 sm:pr-6 scrollbar-thin scrollbar-thumb-slate-800 min-h-[86px]">
+                <!-- Item tumpukan thumbnail dirender lewat Javascript -->
+              </div>
+            </div>
+
+            <!-- Tombol Aksi Unduh Di Kanan Bawah -->
+            <div class="flex items-center gap-3 w-full sm:w-auto flex-shrink-0 border-t sm:border-t-0 border-slate-800/60 pt-3 sm:pt-0">
+              <button id="btn-download-current" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-3 bg-[#020617] hover:bg-slate-900 border border-slate-800 font-bold text-xs uppercase tracking-widest text-slate-200 active:scale-95 rounded-xl cursor-pointer transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                Unduh Gambar Ini
+              </button>
+              
+              <button id="btn-download-all-zip" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-blue-600 to-indigo-650 hover:from-blue-500 hover:to-indigo-550 active:scale-95 text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg shadow-blue-500/25 cursor-pointer transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20" />
+                </svg>
+                Konversi & ZIP (Semua)
+              </button>
+            </div>
+
+          </footer>
+
+        </section>
+
+      </div>
+
+    </main>
+
+    <!-- LOADING SCREEN SPINNER OVERLAY -->
+    <div id="loading-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex-col items-center justify-center gap-4">
+      <div class="relative w-16 h-16">
+        <div class="absolute inset-0 border-4 border-blue-500/20 rounded-full"></div>
+        <div class="absolute inset-0 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+      <div id="loading-progress-text" class="text-sm font-semibold text-slate-300 font-mono tracking-wide">Sedang memproses...</div>
+    </div>
+
+    <!-- MAIN APP SCRIPT -->
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>
